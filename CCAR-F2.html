@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CCAR-F 模擬試験 第2回（60問）</title>
+<style>
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1d2330;
+  --muted: #5b6474;
+  --border: #d9dde5;
+  --accent: #3b5bdb;
+  --ok-bg: #e6f6ec;
+  --ok: #17803d;
+  --ng-bg: #fdecec;
+  --ng: #c92a2a;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171d;
+    --surface: #1d2129;
+    --text: #e8ebf1;
+    --muted: #9aa3b2;
+    --border: #2f3541;
+    --accent: #8ca6ff;
+    --ok-bg: #173424;
+    --ok: #6fd694;
+    --ng-bg: #3a1d1f;
+    --ng: #ff8a8a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171d;
+  --surface: #1d2129;
+  --text: #e8ebf1;
+  --muted: #9aa3b2;
+  --border: #2f3541;
+  --accent: #8ca6ff;
+  --ok-bg: #173424;
+  --ok: #6fd694;
+  --ng-bg: #3a1d1f;
+  --ng: #ff8a8a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  line-height: 1.7;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+}
+.wrap { max-width: 820px; margin: 0 auto; padding: 20px 16px 60px; }
+header h1 { font-size: 1.4rem; margin: 8px 0 4px; }
+header p { color: var(--muted); margin: 0 0 12px; font-size: 0.92rem; }
+.progress {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.progress .wrap { padding-top: 10px; padding-bottom: 10px; }
+.bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.bar > div { height: 100%; width: 0%; background: var(--accent); transition: width .2s; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin: 14px 0;
+}
+.card.correct { background: var(--ok-bg); border-color: var(--ok); }
+.card.wrong { background: var(--ng-bg); border-color: var(--ng); }
+.meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+.qtext { font-weight: 600; margin: 0 0 10px; white-space: pre-wrap; }
+.opt {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 8px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid transparent;
+}
+.opt:hover { border-color: var(--border); }
+.opt input { margin-top: 5px; flex: 0 0 auto; }
+.opt .letter { font-weight: 700; color: var(--accent); min-width: 1.2em; }
+.opt.is-correct { outline: 2px solid var(--ok); }
+.opt.is-wrong-pick { outline: 2px dashed var(--ng); }
+.verdict { font-weight: 700; margin-top: 8px; }
+.verdict.ok { color: var(--ok); }
+.verdict.ng { color: var(--ng); }
+.expl { margin-top: 6px; font-size: 0.92rem; color: var(--muted); }
+.hint { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+.actions { display: flex; gap: 10px; justify-content: center; margin: 24px 0; flex-wrap: wrap; }
+button {
+  font: inherit; padding: 12px 22px; border-radius: 10px; border: 1px solid var(--accent);
+  background: var(--accent); color: #fff; cursor: pointer; font-weight: 600;
+}
+button.secondary { background: transparent; color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+#result {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px; margin: 16px 0; display: none;
+}
+#result h2 { margin: 0 0 8px; font-size: 1.2rem; }
+#result table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.92rem; }
+#result th, #result td { border-bottom: 1px solid var(--border); padding: 6px 4px; text-align: left; }
+.big { font-size: 1.8rem; font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="progress">
+  <div class="wrap">
+    <span id="answered">回答 0 / 60</span>
+    <div class="bar"><div id="barfill"></div></div>
+  </div>
+</div>
+<div class="wrap">
+  <header>
+    <h1>Claude Certified Architect – Foundations 模擬試験 第2回（60問）</h1>
+    <p>単一選択は1つ、複数選択は設問に指定された数を選んでください。すべて回答したら下部の「提出して採点」を押してください。解答と解説は提出後に表示されます。</p>
+  </header>
+  <div id="quiz"></div>
+  <div class="actions">
+    <button id="submitBtn">提出して採点</button>
+  </div>
+  <div id="result"></div>
+  <div class="actions" id="afterActions" style="display:none;">
+    <button id="resetBtn" class="secondary">やり直す</button>
+  </div>
+</div>
+
+<script>
+var DOMAINS = {
+  1: 'エージェントアーキテクチャとオーケストレーション',
+  2: 'ツール設計とMCP統合',
+  3: 'Claude Codeの設定とワークフロー',
+  4: 'プロンプトエンジニアリングと構造化出力',
+  5: 'コンテキスト管理と信頼性'
+};
+
+// [分野, 種別(s=単一, m=複数), 設問, 選択肢[A..D], 正解, 解説]
+var Q = [
+[1,'s','エージェントループで、ツールの結果を会話履歴に追加する理由はどれですか。',['ツールの結果は保存するだけで、モデルには渡さない','ツールの結果を会話履歴に追加し、次の推論で新しい情報を使えるようにする','ツールの結果は次のリクエストの前に必ず削除する','ツールの結果を利用者に直接送り、モデルには見せない'],'B','ツールの結果を会話履歴に追加することで、モデルは次の反復で新しい情報を推論に使えます。'],
+[1,'s','事前に設定したツールの順序（固定の決定木）の長所はどれですか。',['動作が予測しやすく、監査や検証がしやすい','状況に応じて柔軟にツールを選べる','モデルの判断を最大限に活かせる','新しい種類のツールに自動的に対応できる'],'A','固定の順序は予測可能で検証しやすい一方、想定外の状況への柔軟性は低くなります。'],
+[1,'m','エージェントのループ制御で避けるべきアンチパターンを2つ選んでください。',['stop_reasonを確認して終了を判定する','アシスタントのテキストの有無だけで完了を判定する','根拠のない反復回数の上限を主要な停止条件にする','stop_reasonが"tool_use"の間はツールを実行して継続する'],'AC','テキストの有無や恣意的な回数上限は、完了の信頼できる指標ではありません。'],
+[1,'s','ハブアンドスポーク型のコーディネーター設計の説明として正しいものはどれですか。',['サブエージェントは互いに直接通信し、コーディネーターは結果だけを受け取る','各サブエージェントは親の履歴を自動継承して並列に動く','コーディネーターは最終統合のみを行い、委任は行わない','サブエージェント間の通信もすべてコーディネーターを経由する'],'D','全通信をコーディネーターが仲介することで、可観測性とエラー処理の一貫性を確保します。'],
+[1,'s','サブエージェントの研究範囲が重複しないようにする最も効果的な方法はどれですか。',['同じクエリを全エージェントに与え、結果を比較する','各エージェントに同じ情報源を割り当てる','異なるサブトピックや情報源の種類を各エージェントに割り当てる','時間の制限をそろえる'],'C','サブトピックや情報源の種類で分担すると、重複を最小限に抑えられます。'],
+[1,'s','サブエージェントのコンテキストについて正しいものはどれですか。',['親の会話履歴を自動的に引き継ぐので、追加の指示は不要','必要な情報はプロンプトで明示的に渡す必要がある','前の呼び出しの結果を、次の呼び出しで自動的に参照できる','すべてのサブエージェントがメモリを共有している'],'B','サブエージェントは親のコンテキストを自動継承しないため、必要な情報はプロンプトに含めます。'],
+[1,'m','コーディネーターの役割として正しいものを2つ選んでください。',['タスクを分解し、適切なサブエージェントに委任する','サブエージェントの結果を集約し、統合する','サブエージェント同士が直接データを交換できるようにする','すべての検索を自分自身で実行する'],'AB','コーディネーターは分解と委任、結果の集約を担います。'],
+[1,'s','AgentDefinitionに含める内容として適切なものはどれですか。',['会話の全履歴','モデルの学習データ','サブエージェントの説明、システムプロンプト、ツール制限','利用者の個人情報'],'C','AgentDefinitionには、説明・システムプロンプト・ツール制限などの設定を含めます。'],
+[1,'s','フォークベースのセッション管理の目的はどれですか。',['共通の分析ベースラインから、異なるアプローチを独立して探る','すべてのセッションを1つに統合する','セッションを定期的に削除する','利用者の入力を暗号化する'],'A','共通の分析を起点に分岐させ、複数のアプローチを比較できます。'],
+[1,'s','先行するエージェントの調査結果を、サブエージェントに渡す適切な方法はどれですか。',['先行する調査結果は含めず、サブエージェントが自分で探すのに任せる','先行する調査結果は含めず、結論だけを一言で渡す','全サブエージェントの出力を、次の呼び出しで自動的に共有させる','先行するエージェントの調査結果を、必要な内容としてプロンプトに直接含める'],'D','サブエージェントは親のコンテキストを引き継がないため、必要な調査結果はプロンプトに直接含めます。'],
+[1,'s','複数の懸案を含む顧客リクエストへの対応として適切なものはどれですか。',['最初の懸案だけを解決し、残りは次の会話で扱う','個別の項目に分解し、共有コンテキストを使って並列に調べ、統一された解決策にまとめる','すべての懸案を1つのツールにまとめて処理する','懸案を顧客に分けて質問し、回答が揃うまで待つ'],'B','懸案を分解して並列に調べ、統合して解決策にまとめるのが適切です。'],
+[1,'s','金銭に関わる操作の前の本人確認に、プロンプトの指示だけでは不十分な理由はどれですか。',['プロンプトの指示では失敗率がゼロにならず、確率的にしか遵守されないから','モデルは指示を読めないから','ツールが本人確認を行えないから','本人確認はプロンプトで指定してはならないから'],'A','プロンプトによる指示は確率的な遵守にとどまるため、決定論的な保証が必要な場面ではプログラムによる強制を用います。'],
+[1,'s','確実な遵守が求められるビジネスルールに適した手段はどれですか。',['システムプロンプトに強調して書く','few-shotの例を増やす','フック（プログラムによる強制）を使う','temperatureを下げる'],'C','フックはプログラムで処理を強制するため、確実な遵守を保証できます。'],
+[1,'s','「レガシーコードベースに包括的なテストを追加する」の計画方法として適切なものはどれですか。',['まず構造を把握し、影響の大きい領域を特定してから、依存関係が見つかるたびに計画を調整する','全ファイルを先に読み込んでから、計画を一度に決める','固定の順番で全ファイルにテストを追加する','最も新しいファイルから順に処理する'],'A','オープンエンドな課題は、構造把握と優先順位付けを行い、依存関係に応じて適応させるのが適切です。'],
+[1,'s','固定の逐次パイプライン（プロンプトチェーン）の弱点はどれですか。',['並列処理ができない','出力形式を指定できない','途中の発見に応じた柔軟な対応が難しい','各ステップの結果を次に渡せない'],'C','固定のパイプラインは途中の発見に応じた調整が難しくなります。'],
+[1,'s','名前付きの調査セッションを続けるための操作として正しいものはどれですか。',['fork_sessionで新しいブランチを作る','セッションを削除して新規で始める','--printフラグを付けて実行する','--resumeにセッション名を指定して続行する'],'D','--resumeにセッション名を指定すると、特定の過去の会話を続行できます。'],
+
+[2,'s','ツールの説明文に含めるべき情報として最も重要なものはどれですか。',['ツール名と同じキーワードの羅列','入力形式、使うべき場面と使うべきでない場面','開発者の名前','モデルの内部構造'],'B','入力形式と使い分けの境界を示すことで、類似ツール間の選択が正確になります。'],
+[2,'s','ツール選択に悪影響を与える可能性がある記述はどれですか。',['ツールの境界を明確にする記述','ツールの入力形式を説明する記述','キーワードに反応して特定ツールを強制する指示','ツールの使い分けの条件を書く記述'],'C','キーワードだけで特定ツールを強制すると、意図しないツールの関連付けが生じます。'],
+[2,'m','ほぼ同じ説明を持つ2つのツールによる誤選択を減らす改善を2つ選んでください。',['用途が分かる名称に変更する','説明文を同一のままにしておく','それぞれの使うべき場面と使うべきでない場面を明記する','両方のツールの説明からキーワードを削除する'],'AC','名称と使い分けの境界を明確にすることで、誤選択を減らせます。'],
+[2,'s','MCPのisErrorフラグの役割として正しいものはどれですか。',['ツールが失敗したことをエージェントに伝える','ツールの実行速度を上げる','ツールの権限を付与する','結果をキャッシュする'],'A','isErrorフラグは、ツールの失敗をエージェントに伝えるためのパターンです。'],
+[2,'s','権限エラーへの対応として適切なものはどれですか。',['同じ要求を何度もリトライする','空の結果として扱う','リトライでは解決しないため、上位への報告や別の経路の判断に回す','エラーを無視して続行する'],'C','権限エラーは再試行しても解決しないため、判断が必要な経路に回します。'],
+[2,'m','構造化されたエラーメタデータに含めるべき項目を2つ選んでください。',['errorCategory','isRetryable','"Operation failed"という一律の文字列のみ','ランダムな実行ID'],'AB','エラーの種類とリトライ可否を示すメタデータで、エージェントは適切な復旧判断を行えます。'],
+[2,'s','tool_choiceの"auto"の特徴はどれですか。',['必ずツールを呼ぶ','特定のツールを必ず呼ぶ','ツール呼び出しを禁止する','ツールを呼ばずにテキストで返すこともある'],'D','"auto"では、モデルがツールを呼ばずテキストで応答する場合があります。'],
+[2,'s','役割横断のツールを与える場合の適切な考え方はどれですか。',['頻度の高い特定のニーズに限定して、スコープを絞って与える','全エージェントに全ツールを与える','役割横断のツールは与えず、すべてコーディネーター経由にする','ツールの説明を最小限にして与える'],'A','最小権限を守りつつ、頻度の高いニーズにだけ限定的なツールを与えます。'],
+[2,'s','個人用・実験的なMCPサーバーの設定場所はどれですか。',['CLAUDE.md','~/.claude.json（ユーザースコープ）','.mcp.json（プロジェクトスコープ）','.claude/rules/'],'B','個人用のサーバーはユーザースコープの~/.claude.jsonに設定します。'],
+[2,'s','Editが一意のテキストを見つけられず失敗しました。確実な対応はどれですか。',['Globで同じパターンを探し直す','Grepで同じ文字列を探し、そのまま再試行する','ファイルを削除してユーザーに作り直しを頼む','Readでファイル全体を読み、Writeで書き直す'],'D','Editが失敗した場合は、Readで全体を読み込み、Writeで確実に書き換えます。'],
+[2,'s','MCPリソースの用途として適切なものはどれですか。',['認証情報の保管','毎回の操作を実行する','課題のサマリーやスキーマなどのコンテンツカタログを公開し、探索的な呼び出しを減らす','ツールの実行結果を暗号化する'],'C','リソースは、エージェントが利用可能なデータを把握するためのコンテンツカタログとして使えます。'],
+
+[3,'s','チーム全員に共通の規約を、新メンバーも含めて確実に届けるための場所はどれですか。',['プロジェクトのCLAUDE.md（バージョン管理されたもの）','~/.claude/CLAUDE.md','個人のメモ','各メンバーのローカル設定'],'A','プロジェクトのCLAUDE.mdはバージョン管理され、チーム全員に共有されます。'],
+[3,'s','@importの用途として適切なものはどれですか。',['規約を削除する','CLAUDE.mdを自動生成する','外部の標準ファイルを、必要なパッケージのCLAUDE.mdに選択的に取り込む','ツールの権限を制限する'],'C','@importで関連する標準ファイルを選択的に取り込み、CLAUDE.mdをモジュール化できます。'],
+[3,'m','CLAUDE.mdの階層について正しいものを2つ選んでください。',['ユーザーレベルの指示は個人専用で、バージョン管理を通じて共有されない','プロジェクトレベルの指示は、バージョン管理を通じてチームで共有できる','ユーザーレベルの指示は、チームメンバー全員に自動的に共有される','ディレクトリレベルの指示は、リポジトリ全体に必ず適用される'],'AB','ユーザーレベルは個人専用、プロジェクトレベルはバージョン管理でチーム共有されます。'],
+[3,'s','チーム全員が使えるスラッシュコマンドを作るには、どこに置くとよいですか。',['~/.claude/commands/','.claude/commands/（リポジトリにコミット）','CLAUDE.md','~/.claude/skills/'],'B','プロジェクトスコープのコマンドは.claude/commands/に置き、リポジトリでバージョン管理します。'],
+[3,'s','スキルの実行中に、ファイルの書き込みや削除などの破壊的な操作を防ぐ設定はどれですか。',['argument-hint','context: fork','paths','allowed-tools（読み取り系のツールだけに制限）'],'D','allowed-toolsで使えるツールを制限すると、破壊的な操作を防げます。'],
+[3,'s','スキルとCLAUDE.mdの使い分けとして適切なものはどれですか。',['特定の作業のためのオンデマンドな手順はスキル、全体共通の標準はCLAUDE.md','全体共通の標準はスキル、特定の作業はCLAUDE.md','どちらも常に読み込まれる','どちらも個人専用にしかできない'],'A','スキルはタスク固有のオンデマンドな手順、CLAUDE.mdは常時読み込まれる共通の標準に向いています。'],
+[3,'s','src/api配下のファイルを編集するときだけ、API規約を読み込ませるための設定はどれですか。',['CLAUDE.mdに「src/apiを編集するときは」と書く','すべてのCLAUDE.mdを削除する','.claude/rules/のYAMLフロントマターでpaths: ["src/api/**/*"]を指定する','argument-hintを指定する'],'C','pathsを指定したルールは、一致するファイルを編集するときだけ読み込まれます。'],
+[3,'s','pathsを指定したルールの利点はどれですか。',['すべての作業で必ず読み込まれる','無関係なファイルの作業ではコンテキストを消費せず、トークン使用量を抑えられる','規約を自動で書き換える','権限を広げる'],'B','条件に合う作業のときだけ読み込むため、無関係な文脈とトークンを節約できます。'],
+[3,'s','直接実行が最も適しているのはどれですか。',['1行の誤字を修正する','45以上のファイルの移行を計画する','複数の有効な実装方法を比べる','アーキテクチャを再設計する'],'A','範囲が明確で単純な変更には直接実行が適しています。'],
+[3,'s','プランモードと直接実行の組み合わせとして適切なものはどれですか。',['すべて直接実行で、計画は省く','すべてプランモードで、実装はしない','実装後に計画を書く','調査と設計はプランモードで行い、計画した内容を直接実行で実装する'],'D','調査・設計と実装を分けると、手戻りを防ぎつつ効率的に進められます。'],
+[3,'s','先にテストスイートを作り、テストの失敗を共有しながら反復する手法はどれですか。',['インタビューパターン','テスト駆動の反復','入出力の例を示す方法','すべての問題を単一メッセージで提示する方法'],'B','テストの失敗を手がかりに反復すると、段階的に改善できます。'],
+[3,'s','CIでClaudeにレビューさせる際、レビューの独立性を確保する方法はどれですか。',['同じセッションで続けて確認する','生成時の推論コンテキストを引き継ぐ','生成したセッションとは別の独立したインスタンスでレビューする','レビューをスキップする'],'C','生成と同じコンテキストでは自身の変更を疑いにくいため、独立したインスタンスでレビューします。'],
+
+[4,'s','誤検知の多いカテゴリの影響として最も適切なものはどれですか。',['開発者の信頼は影響を受けない','誤検知は処理速度だけに影響する','誤検知の多いカテゴリが、正確なカテゴリへの信頼まで損なうことがある','誤検知はモデルの精度を上げる'],'C','誤検知が多いと、正確な指摘への信頼も失われます。'],
+[4,'s','「保守的に判断する」という一般的な指示の問題点はどれですか。',['指示が長すぎる','具体的なカテゴリ別の基準の代わりにはならず、精度向上につながりにくい','モデルが指示を理解できない','出力が遅くなる'],'B','具体的な基準がないと、判断の境界が曖昧なままになります。'],
+[4,'s','バグとセキュリティは報告し、軽微なスタイルは報告しない、という基準の書き方として最も効果的なものはどれですか。',['「良いコードを書くこと」','「重要そうなものを報告する」','「確信度が高いものだけ報告する」','「バグ・セキュリティ上の問題は報告し、軽微なスタイルや局所的なパターンはスキップする」'],'D','報告すべき問題とスキップすべき問題を具体的に定義すると、判断が安定します。'],
+[4,'s','few-shotの例で示すと効果的な出力形式はどれですか。',['場所、問題、重大度、修正案を含む形式','自由形式の文章のみ','例を示さず、重要語の一覧のみ','出力の長さだけを指定する'],'A','求める具体的な形式を例で示すと、出力の一貫性が高まります。'],
+[4,'s','非公式な計量表現（例：「ひとつまみ」「大さじ1杯」）の抽出精度を上げるには、どうすればよいですか。',['temperatureを上げる','数値だけを抽出させる','単位の表を削除する','非公式な表現を数値に変換した例をfew-shotで示す'],'D','具体的な変換例を示すと、非公式な表現の扱いが安定します。'],
+[4,'s','構造化出力に関する記述として正しいものはどれですか。',['tool_useを使えば、意味的なエラーもすべて防げる','tool_useのスキーマは構文エラーを防ぐが、合計の不一致などの意味的なエラーは防げない','構文エラーは意味的なエラーより頻繁に起きる','スキーマを厳密にすると意味的なエラーが増える'],'B','スキーマは構文を保証しますが、値の整合性までは保証しません。'],
+[4,'s','想定外の値が出る分類フィールドを扱う、拡張可能な設計はどれですか。',['値を自由な文字列にする','enumを削除する','"other"と詳細を書く文字列フィールドを追加する','最初の値だけを固定する'],'C','"other"と詳細フィールドの組み合わせで、拡張可能な分類を実現できます。'],
+[4,'m','捏造を防ぐためのスキーマ設計として効果的なものを2つ選んでください。',['情報が存在しないかもしれないフィールドを、null許容にする','曖昧なケース用の"unclear"などの値をenumに加える','すべてのフィールドを必須にする','フィールドの数を増やし、モデルが必ず埋めるようにする'],'AB','null許容や"unclear"の値があれば、情報がない場合に値を捏造せずに済みます。'],
+[4,'s','検証に失敗した抽出をリトライするときの適切なフォローアップ内容はどれですか。',['元の文書、失敗した抽出結果、具体的な検証エラーを含める','「もう一度」とだけ送る','文書を含めずに再試行する','エラーを削除して再試行する'],'A','具体的なエラーと元の文書を示すと、モデルは修正の方向を判断できます。'],
+[4,'s','detected_patternフィールドの目的はどれですか。',['出力を暗号化する','文字数を減らす','指摘を引き起こしたコード構造を記録し、誤検知パターンを分析できるようにする','処理を高速化する'],'C','指摘のパターンを記録すると、却下された指摘の原因を体系的に分析できます。'],
+[4,'s','Message Batches APIの制約として正しいものはどれですか。',['50%のコスト増になる','レイテンシのSLAが保証されている','数分で完了する','単一のリクエスト内で、途中のツール実行と結果の返却はできない'],'D','バッチAPIは単一リクエスト内でのマルチターンのツール呼び出しに対応していません。'],
+[4,'s','大規模な複数ファイルのレビューで、統合パスの役割として適切なものはどれですか。',['各ファイルの局所的な問題を個別に指摘する','ファイル横断のデータフローや整合性の問題を確認する','出力形式を整える','確信度をすべて100%にする'],'B','統合パスは、ファイルをまたぐ問題を検出する役割を持ちます。'],
+
+[5,'s','段階的な要約で最も失われやすい情報はどれですか。',['会話の話題','数値、日付、顧客が述べた期待などの具体的な事実','挨拶','会話の順番'],'B','要約を繰り返すと、数値や期待が曖昧な表現に圧縮されてしまいます。'],
+[5,'s','注文照会の結果が40個以上のフィールドを返すとき、適切な対応はどれですか。',['全フィールドをそのまま履歴に残す','全フィールドを要約しないまま毎回送る','フィールドの順番を変える','返品処理に関連するフィールドだけに切り詰めて履歴に残す'],'D','関連するフィールドだけを残すと、コンテキストの無駄を減らせます。'],
+[5,'s','顧客が不満を述べ、問題はエージェントの対応範囲内です。適切な対応はどれですか。',['不満を受け止め、解決策を提示する。顧客が重ねて希望した場合にのみエスカレーションする','不満を無視して解決策だけを伝える','すぐに人間に回す','何もせずに話題を変える'],'A','対応可能な問題は、まず解決を申し出て、顧客が重ねて希望した場合にエスカレーションします。'],
+[5,'s','ポリシーが定めていない依頼（例：競合他社の価格との一致）への対応はどれですか。',['独自の判断で即答する','社内の類似ポリシーを流用する','方針が定められていないため、人間へのエスカレーションを行う','依頼を拒否して会話を終える'],'C','ポリシーの空白は、エージェントが独断で判断せず人間に委ねるべき典型的なケースです。'],
+[5,'s','検索サブエージェントの「アクセス失敗」と「有効な空の結果」の違いとして正しいものはどれですか。',['どちらも同じ扱いでよい','空の結果は検索が成功して一致がなかったことを示し、アクセス失敗はリトライの判断が必要','アクセス失敗は成功として扱う','空の結果は必ずリトライする'],'B','両者は意味が異なるため、報告でも判断でも区別する必要があります。'],
+[5,'s','セッションの途中経過を保存し、再開時に復元するための方法として適切なものはどれですか。',['各エージェントが既知の場所に状態を書き出し、再開時に読み込んでプロンプトに注入する','会話をリセットして最初からやり直す','状態は保存せず、結果を口頭で伝える','ログを消去する'],'A','既知の場所に状態を書き出し、再開時に読み込むと、クラッシュからの復旧が確実になります。'],
+[5,'s','確信度の高い抽出の品質を継続的に監視する方法はどれですか。',['確信度の高いものは一切抜き取り検査しない','最初の1件だけを確認する','層化無作為抽出で、文書タイプやフィールドごとに抜き取り検査する','全件を人間が毎回確認する'],'C','層化無作為抽出で、セグメントごとの誤り率を測定し、新しいパターンを検出します。'],
+[5,'s','統合レポートで、時間的な差異を矛盾と誤解しないための方法はどれですか。',['日付を省く','最も新しい値だけを使う','古い値を全て削除する','各情報の公開日またはデータ収集日を構造化出力に含め、時間の差として解釈できるようにする'],'D','日付を含めることで、時点の違いによる差を誤った矛盾と区別できます。'],
+[5,'m','統合レポートで、コンテンツの種類に応じて適切な表現を選ぶ例として正しいものを2つ選んでください。',['財務データは表で示す','ニュースの内容は必ず表にまとめる','技術的な発見事項は構造化されたリストで示す','すべての情報を同じ形式の文章に統一する'],'AC','コンテンツの種類ごとに適した表現を使うと、読み手が情報を正しく把握できます。']
+];
+
+var LETTERS = ['A','B','C','D'];
+var submitted = false;
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render() {
+  var html = '';
+  for (var i = 0; i < Q.length; i++) {
+    var q = Q[i];
+    var type = q[1] === 'm' ? 'checkbox' : 'radio';
+    var hint = q[1] === 'm' ? '（複数選択：' + q[4].length + 'つ）' : '（単一選択）';
+    html += '<div class="card" id="card' + i + '">';
+    html += '<div class="meta">第' + (i + 1) + '問　' + DOMAINS[q[0]] + '　' + hint + '</div>';
+    html += '<p class="qtext">' + (i + 1) + '. ' + escapeHtml(q[2]) + '</p>';
+    for (var j = 0; j < q[3].length; j++) {
+      html += '<label class="opt" id="opt' + i + LETTERS[j] + '">' +
+        '<input type="' + type + '" name="q' + i + '" value="' + LETTERS[j] + '">' +
+        '<span class="letter">' + LETTERS[j] + '.</span>' +
+        '<span>' + escapeHtml(q[3][j]) + '</span></label>';
+    }
+    html += '<div id="fb' + i + '"></div>';
+    html += '</div>';
+  }
+  document.getElementById('quiz').innerHTML = html;
+  var inputs = document.querySelectorAll('#quiz input');
+  for (var k = 0; k < inputs.length; k++) {
+    inputs[k].addEventListener('change', updateProgress);
+  }
+  updateProgress();
+}
+
+function getAnswer(i) {
+  var inputs = document.querySelectorAll('input[name="q' + i + '"]');
+  var picked = [];
+  for (var k = 0; k < inputs.length; k++) {
+    if (inputs[k].checked) picked.push(inputs[k].value);
+  }
+  return picked.sort().join('');
+}
+
+function updateProgress() {
+  var n = 0;
+  for (var i = 0; i < Q.length; i++) {
+    if (getAnswer(i) !== '') n++;
+  }
+  document.getElementById('answered').textContent = '回答 ' + n + ' / ' + Q.length;
+  document.getElementById('barfill').style.width = (n / Q.length * 100) + '%';
+}
+
+function submitQuiz() {
+  if (submitted) return;
+  submitted = true;
+  var score = 0, unanswered = 0;
+  var domainStat = {1:[0,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0]};
+
+  for (var i = 0; i < Q.length; i++) {
+    var q = Q[i];
+    var user = getAnswer(i);
+    var correct = q[4].split('').sort().join('');
+    var ok = user === correct;
+    if (user === '') unanswered++;
+    if (ok) score++;
+    domainStat[q[0]][1]++;
+    if (ok) domainStat[q[0]][0]++;
+
+    var card = document.getElementById('card' + i);
+    card.classList.add(ok ? 'correct' : 'wrong');
+
+    var inputs = document.querySelectorAll('input[name="q' + i + '"]');
+    for (var k = 0; k < inputs.length; k++) inputs[k].disabled = true;
+
+    for (var j = 0; j < q[3].length; j++) {
+      var L = LETTERS[j];
+      var el = document.getElementById('opt' + i + L);
+      if (correct.indexOf(L) !== -1) el.classList.add('is-correct');
+      else if (user.indexOf(L) !== -1) el.classList.add('is-wrong-pick');
+    }
+
+    var verdict = ok ? '<div class="verdict ok">○ 正解</div>'
+      : '<div class="verdict ng">× 不正解' + (user === '' ? '（未回答）' : '（あなたの解答：' + user.split('').join('・') + '）') + '</div>';
+    document.getElementById('fb' + i).innerHTML = verdict +
+      '<div class="hint">正解：' + correct.split('').join('・') + '</div>' +
+      '<div class="expl">' + escapeHtml(q[5]) + '</div>';
+  }
+
+  var pct = Math.round(score / Q.length * 100);
+  var rows = '';
+  for (var d = 1; d <= 5; d++) {
+    var s = domainStat[d];
+    rows += '<tr><td>' + DOMAINS[d] + '</td><td>' + s[0] + ' / ' + s[1] + '</td><td>' + Math.round(s[0] / s[1] * 100) + '%</td></tr>';
+  }
+  var res = document.getElementById('result');
+  res.style.display = 'block';
+  res.innerHTML = '<h2>採点結果</h2>' +
+    '<div class="big">' + score + ' / ' + Q.length + '問正解（' + pct + '%）</div>' +
+    (unanswered > 0 ? '<p>未回答：' + unanswered + '問（不正解として計算しています）</p>' : '') +
+    '<table><thead><tr><th>分野</th><th>正答数</th><th>正答率</th></tr></thead><tbody>' + rows + '</tbody></table>';
+
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('afterActions').style.display = 'flex';
+  res.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+function resetQuiz() {
+  submitted = false;
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('submitBtn').disabled = false;
+  document.getElementById('afterActions').style.display = 'none';
+  render();
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('submitBtn').addEventListener('click', submitQuiz);
+document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+render();
+</script>
+</body>
+</html>
